@@ -227,6 +227,11 @@ const EASY = [[/…/g, "..."], [/[‘’‚′ʼ`´]/g, "'"], [/[“”„″〃
   [/[ㆍ‧・•∙⋅]/g, "·"], [/[\u00a0\u2002-\u200a\u3000]/g, " "], [/[\u200b-\u200d\ufeff]/g, ""],
   [/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)]];
 const easy = (s) => EASY.reduce((t, [re, to]) => t.replace(re, to), s);
+// 화면에도 기호를 빼고 보여 준다 (숫자 속 소수점·자릿점만 정리해 남김)
+const plain = (t) => easy(t).replace(/(\d),(?=\d{3})/g, "$1").replace(/%/g, "퍼센트")
+  .replace(/([^\s"'])["']+(?=[가-힣])/g, "$1").replace(/[)\]」』》〉>]+/g, "")
+  .replace(/(\d)\.(?=\d)/g, "$1\u0000").replace(/[^\p{L}\p{N}\s\u0000]+/gu, " ").replace(/\u0000/g, ".")
+  .replace(/\s+/g, " ").trim();
 const AUTO = /[△▲▽▼▷▶◁◀◇◆□■○●◎※☞★☆→←↑↓ⓒ©]/;   // 치기 어려운 기호는 저절로 넘어간다
 const same = (a, b) => a === b || (b === "·" && /[.,·]/.test(a));
 const skippable = (ch) => /[^\p{L}\p{N}\s]/u.test(ch) || (S.opt.spaces && /\s/.test(ch));   // 특수문자는 모두 치지 않아도 됨
@@ -264,7 +269,7 @@ async function read(edId, artId) {
   if (location.hash !== `#/a/${edId}/${artId}`) return;
 
   const done = doneSet(art.id);
-  R = { ed, edId, art, cat, verses: art.paras.map((t, i) => ({ n: i + 1, t: easy(t) })), cur: -1, composing: false };
+  R = { ed, edId, art, cat, verses: art.paras.map((t, i) => ({ n: i + 1, t: plain(t) })).filter((v) => v.t), cur: -1, composing: false };
   S.last = { e: edId, a: art.id, t: Date.now() };
   S.meta[art.id] = { title: art.title, press: art.press, time: art.time, n: art.paras.length, cat, e: edId, t: Date.now() };
   save();
