@@ -92,7 +92,7 @@ h2.sec small { font: 13px var(--sans); color: var(--muted); }
 
 .type {
   display: block; width: 100%; margin-top: 10px; padding: 12px 14px;
-  font: calc(var(--fs) * 0.95) / 1.7 var(--serif); color: var(--ink);
+  font: max(16px, calc(var(--fs) * 0.95)) / 1.7 var(--serif); color: var(--ink);
   background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; resize: none; outline: none;
 }
 .type:focus { border-color: var(--accent); }
@@ -177,7 +177,7 @@ body.work .v.done sup::after { content: " ✓"; color: var(--gold); }
 body.work .v.cur { margin: 0; padding: 12px 14px 12px 64px; background: #f5f8ff; box-shadow: inset 3px 0 0 var(--accent); }
 body.work .v.cur sup { left: 0; top: 0; color: var(--accent); padding-top: 14px; }
 body.work .t c.bad { background: #fee2e2; }
-body.work .type { border-radius: 6px; font-size: calc(var(--fs) * .75); background: #fff; }
+body.work .type { border-radius: 6px; font-size: max(16px, calc(var(--fs) * .75)); background: #fff; }
 body.work .finish { border-radius: 8px; border-color: var(--line); }
 body.work .finish p { font-size: 16px; font-weight: 700; }
 body.work .btns button, body.work .navbtn { border-radius: 6px; font-size: 13px; padding: 8px 14px; }
