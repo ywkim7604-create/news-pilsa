@@ -229,7 +229,7 @@ const EASY = [[/…/g, "..."], [/[‘’‚′ʼ`´]/g, "'"], [/[“”„″〃
 const easy = (s) => EASY.reduce((t, [re, to]) => t.replace(re, to), s);
 const AUTO = /[△▲▽▼▷▶◁◀◇◆□■○●◎※☞★☆→←↑↓ⓒ©]/;   // 치기 어려운 기호는 저절로 넘어간다
 const same = (a, b) => a === b || (b === "·" && /[.,·]/.test(a));
-const skippable = (ch) => AUTO.test(ch) || (S.opt.spaces && /\s/.test(ch)) || (S.opt.punct && PUNCT.test(ch));
+const skippable = (ch) => /[^\p{L}\p{N}\s]/u.test(ch) || (S.opt.spaces && /\s/.test(ch));   // 특수문자는 모두 치지 않아도 됨
 const prepTyped = (s) => [...easy(s).replace(/\s+/g, " ").replace(/^ /, "")].filter((ch) => !skippable(ch));
 const H0 = 0xac00;
 const parts = (ch) => { const c = ch.charCodeAt(0) - H0; return c < 0 || c > 11171 ? null : [Math.floor(c / 588), Math.floor((c % 588) / 28), c % 28]; };
@@ -388,9 +388,9 @@ function check(enter) {
 // ── 설정·백업 ────────────────────────────────────────
 const menu = $("#menu");
 $("#optWork").onchange = (e) => { S.work = e.target.checked; save(); applyMode(); route(); };
-$("#menuBtn").onclick = () => { syncUI(); whoUI(); $("#optWork").checked = W(); $("#optSpaces").checked = S.opt.spaces; $("#optPunct").checked = S.opt.punct; menu.showModal(); };
+$("#menuBtn").onclick = () => { syncUI(); whoUI(); $("#optWork").checked = W(); $("#optSpaces").checked = S.opt.spaces; menu.showModal(); };
 $("#optSpaces").onchange = (e) => { S.opt.spaces = e.target.checked; save(); if (R && R.cur >= 0) paint(); };
-$("#optPunct").onchange = (e) => { S.opt.punct = e.target.checked; save(); if (R && R.cur >= 0) paint(); };
+
 $("#exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(S)], { type: "application/json" });
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: W() ? `workspace-backup-${today()}.json` : `뉴스필사-기록-${today()}.json` });
