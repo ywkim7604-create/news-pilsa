@@ -52,7 +52,7 @@ R.paras = await ev("document.querySelectorAll('.v').length");
 const firstText = await ev("document.querySelector('.v.cur .t, .v .t').textContent");
 console.log(JSON.stringify(R)); R.firstLen = firstText?.length;
 await ev("document.querySelector('textarea.type').focus()");
-await send("Input.insertText", { text: firstText || "" }); await sleep(400);
+await send("Input.insertText", { text: (firstText || "").replace(/\.\.\./g, "…").replace(/·/g, ".") }); await sleep(400);
 R.after1 = await ev("JSON.stringify({cur: document.querySelector('.v.cur')?.dataset.i, done: document.querySelectorAll('.v.done').length})");
 await shot("2-read.png");
 R.saved = await ev("localStorage.getItem('news.v1')?.slice(0,200)");

@@ -222,8 +222,15 @@ function history_() {
 
 // ── 비교 (성경필사와 같은 방식) ───────────────────────
 const PUNCT = /[.,?!·:;'"“”‘’()\[\]…~\-—<>《》〈〉「」『』%]/;
-const skippable = (ch) => (S.opt.spaces && /\s/.test(ch)) || (S.opt.punct && PUNCT.test(ch));
-const prepTyped = (s) => [...s.replace(/\s+/g, " ").replace(/^ /, "")].filter((ch) => !skippable(ch));
+// 아이폰 자판에 없는 기호는 칠 수 있는 기호로 바꿔 보여 주고, 입력도 같은 식으로 맞춘다
+const EASY = [[/…/g, "..."], [/[‘’‚′ʼ`´]/g, "'"], [/[“”„″〃]/g, '"'], [/[‐‑‒–—―─]/g, "-"], [/[∼～〜]/g, "~"],
+  [/[ㆍ‧・•∙⋅]/g, "·"], [/[\u00a0\u2002-\u200a\u3000]/g, " "], [/[\u200b-\u200d\ufeff]/g, ""],
+  [/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)]];
+const easy = (s) => EASY.reduce((t, [re, to]) => t.replace(re, to), s);
+const AUTO = /[△▲▽▼▷▶◁◀◇◆□■○●◎※☞★☆→←↑↓ⓒ©]/;   // 치기 어려운 기호는 저절로 넘어간다
+const same = (a, b) => a === b || (b === "·" && /[.,·]/.test(a));
+const skippable = (ch) => AUTO.test(ch) || (S.opt.spaces && /\s/.test(ch)) || (S.opt.punct && PUNCT.test(ch));
+const prepTyped = (s) => [...easy(s).replace(/\s+/g, " ").replace(/^ /, "")].filter((ch) => !skippable(ch));
 const H0 = 0xac00;
 const parts = (ch) => { const c = ch.charCodeAt(0) - H0; return c < 0 || c > 11171 ? null : [Math.floor(c / 588), Math.floor((c % 588) / 28), c % 28]; };
 const JONG2CHO = { 1: 0, 2: 1, 4: 2, 7: 3, 8: 5, 16: 6, 17: 7, 19: 9, 20: 10, 21: 11, 22: 12, 23: 14, 24: 15, 25: 16, 26: 17, 27: 18 };
@@ -257,7 +264,7 @@ async function read(edId, artId) {
   if (location.hash !== `#/a/${edId}/${artId}`) return;
 
   const done = doneSet(art.id);
-  R = { ed, edId, art, cat, verses: art.paras.map((t, i) => ({ n: i + 1, t })), cur: -1, composing: false };
+  R = { ed, edId, art, cat, verses: art.paras.map((t, i) => ({ n: i + 1, t: easy(t) })), cur: -1, composing: false };
   S.last = { e: edId, a: art.id, t: Date.now() };
   S.meta[art.id] = { title: art.title, press: art.press, time: art.time, n: art.paras.length, cat, e: edId, t: Date.now() };
   save();
@@ -345,7 +352,7 @@ function paint() {
   typed.forEach((ch, k) => {
     if (k >= keep.length) { bad++; return; }
     const ti = keep[k];
-    if (ch === target[ti]) { cls[ti] = "ok"; ok++; }
+    if (same(ch, target[ti])) { cls[ti] = "ok"; ok++; }
     else if (k === typed.length - 1 && (R.composing || partial(ch, target[ti], target[keep[k + 1]]))) cls[ti] = "now";
     else { cls[ti] = "bad"; bad++; }
   });
