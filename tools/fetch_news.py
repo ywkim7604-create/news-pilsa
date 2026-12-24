@@ -109,10 +109,14 @@ def similar(a, b):
     return bool(x and y) and len(x & y) / min(len(x), len(y)) > 0.4
 
 
+def keywords(title):   # 제목의 고유명사 같은 긴 낱말 (예: SK하이닉스, 조희대)
+    return {w for w in re.split(r"[^\w]+", re.sub(r"\[[^\]]*\]", " ", title)) if len(w) >= 4}
+
+
 PICKED = []   # 모든 분야에서 이미 고른 제목 (같은 사건 중복 방지)
 
 
-def pick(cands, n, used):
+def pick(cands, n, used, need=None):
     out = []
     for u, cluster in cands:
         if len(out) >= n:
@@ -122,7 +126,9 @@ def pick(cands, n, used):
         a = article(u)
         time.sleep(0.5)
         lead = " ".join(a["paras"])[:200] if a else ""
-        if not a or any(similar(a["title"], t) or similar(lead, l) for t, l in PICKED):
+        if not a or (need and not re.search(need, a["title"])):
+            continue
+        if any(similar(a["title"], t) or similar(lead, l) or keywords(a["title"]) & keywords(t) for t, l in PICKED):
             continue
         PICKED.append((a["title"], lead))
         a["cluster"] = cluster
@@ -134,7 +140,7 @@ if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     now = datetime.now(KST)
     used = set()
-    cats = {"ai": {"name": "AI", "items": pick(ai_candidates(), n, used)}}
+    cats = {"ai": {"name": "AI", "items": pick(ai_candidates(), n, used, r"AI|인공지능|챗GPT|LLM|오픈AI|엔비디아|반도체")}}
     for key, (name, sid) in SECTIONS.items():
         cats[key] = {"name": name, "items": pick(headline_candidates(sid), n, used)}
     ed = {"id": now.strftime("%Y-%m-%d-%H"), "at": now.isoformat(timespec="minutes"), "cats": cats}
