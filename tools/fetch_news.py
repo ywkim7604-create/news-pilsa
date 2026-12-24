@@ -62,6 +62,27 @@ def ai_candidates():
     return out
 
 
+EDITORIAL_PRESS = [("009", "매일경제"), ("015", "한국경제")]
+
+
+def editorials():   # 매경·한경 지면 페이지의 [사설]
+    out = []
+    for oid, _ in EDITORIAL_PRESS:
+        page = get(f"https://media.naver.com/press/{oid}/newspaper") or ""
+        seen = []
+        for aid, title in re.findall(r'href="https://n\.news\.naver\.com/article/newspaper/\d+/(\d+)[^"]*"[^>]*>(?:(?!</a>).){0,600}?<strong>([^<]*)</strong>', page, re.S):
+            if "사설" in title and aid not in seen:
+                seen.append(aid)
+        for aid in seen[:3]:
+            a = article(f"https://n.news.naver.com/mnews/article/{oid}/{aid}")
+            time.sleep(0.5)
+            if a:
+                a["title"] = re.sub(r"\s*\[사설\]\s*", " ", a["title"]).strip()
+                a["cluster"] = 0
+                out.append(a)
+    return out
+
+
 def article(url):
     s = get(url)
     if not s:
@@ -143,6 +164,7 @@ if __name__ == "__main__":
     cats = {"ai": {"name": "AI", "items": pick(ai_candidates(), n, used, r"AI|인공지능|챗GPT|LLM|오픈AI|엔비디아|반도체")}}
     for key, (name, sid) in SECTIONS.items():
         cats[key] = {"name": name, "items": pick(headline_candidates(sid), n, used)}
+    cats["editorial"] = {"name": "사설", "items": editorials()}
     ed = {"id": now.strftime("%Y-%m-%d-%H"), "at": now.isoformat(timespec="minutes"), "cats": cats}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{ed['id']}.json").write_text(json.dumps(ed, ensure_ascii=False, indent=1))

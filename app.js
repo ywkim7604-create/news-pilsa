@@ -106,8 +106,8 @@ $("#lockForm").addEventListener("submit", async (e) => {
 // ── 이름·날짜 ────────────────────────────────────────
 const W = () => !!S.work;
 const T = (normal, work) => (W() ? work : normal);
-const CATS = [["ai", "AI"], ["economy", "경제"], ["politics", "정치"]];
-const catName = (k) => T(Object.fromEntries(CATS)[k] || k, { ai: "AI 동향", economy: "경제 동향", politics: "정책 동향" }[k] || k);
+const CATS = [["editorial", "사설"], ["ai", "AI"], ["economy", "경제"], ["politics", "정치"]];
+const catName = (k) => T(Object.fromEntries(CATS)[k] || k, { editorial: "주요 논평", ai: "AI 동향", economy: "경제 동향", politics: "정책 동향" }[k] || k);
 function edLabel(id) {          // 2026-12-24-16 → 12/24(수) 오후 4시
   const [y, m, d, h] = id.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
