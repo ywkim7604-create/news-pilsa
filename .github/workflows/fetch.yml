@@ -1,0 +1,32 @@
+name: fetch-news
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 한국 07:00
+    - cron: "0 7 * * *"    # 한국 16:00
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: fetch-news
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 기사 받기
+        env: { TZ: Asia/Seoul }
+        run: python3 tools/fetch_news.py 3
+      - name: 잠그기
+        env:
+          PILSA_PASSWORD: ${{ secrets.PILSA_PASSWORD }}
+          TZ: Asia/Seoul
+        run: node tools/encrypt.mjs
+      - name: 올리기
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add enc
+          git diff --cached --quiet && exit 0
+          git commit -m "기사 갱신 $(TZ=Asia/Seoul date +%F-%H)"
+          git push

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뉴스필사</title>
+<meta name="theme-color" content="#f7f6f2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" id="favicon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뉴스필사">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="side">
+  <div class="logo"><i>W</i> Workspace</div>
+  <nav>
+    <a href="#" data-nav="home"><s>▦</s>대시보드</a>
+    <a href="#" data-nav="queue"><s>☰</s>작업 큐</a>
+    <a href="#" data-nav="docs"><s>▤</s>작업 이력</a>
+    <a href="#" data-nav="report"><s>◔</s>리포트</a>
+    <a href="#" data-nav="calendar"><s>▣</s>일정</a>
+    <a href="#" data-nav="settings"><s>⚙</s>설정</a>
+  </nav>
+  <div class="side-foot">v2.4.1 · 운영</div>
+</aside>
+<header class="bar">
+  <button id="back" class="icon" aria-label="뒤로" hidden>‹</button>
+  <h1 id="title">뉴스필사</h1>
+  <div class="search">검색 <kbd>Ctrl K</kbd></div>
+  <div class="tools">
+    <button id="hideBtn" class="icon small" aria-label="화면 가리기" title="화면 가리기 (Esc)">⧉</button>
+    <button id="fontDown" class="icon small" aria-label="글자 작게">가−</button>
+    <button id="fontUp" class="icon small" aria-label="글자 크게">가+</button>
+    <button id="menuBtn" class="icon" aria-label="설정">⋯</button>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<div id="lock" hidden>
+  <form id="lockForm">
+    <img src="icon-192.png" alt="" width="88" height="88" class="nlogo"><div class="wlogo">W</div>
+    <h2 id="lockTitle">뉴스필사</h2>
+    <p id="lockSub">비밀번호를 입력해 주세요</p>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <button class="primary" id="lockBtn">열기</button>
+    <p id="lockMsg" class="hint"></p>
+  </form>
+</div>
+
+<div id="cover" hidden></div>
+
+<dialog id="menu">
+  <form method="dialog">
+    <h2>설정</h2>
+    <label class="row"><input type="checkbox" id="optWork"> 회사 모드 (업무 대시보드처럼 보이기)</label>
+    <p class="hint">켜면 필사 화면이 업무 대시보드 모양으로 바뀌어요. 기기마다 따로 정해져요. Esc 키나 위쪽 ⧉ 버튼을 누르면 가짜 업무 화면으로 바로 가려지고, 다시 누르면 돌아와요.</p>
+    <label class="row"><input type="checkbox" id="optSpaces"> 띄어쓰기 틀려도 맞은 걸로</label>
+    <label class="row"><input type="checkbox" id="optPunct"> 문장부호 생략 허용</label>
+    <h2>사용자</h2>
+    <div class="btns"><select id="who" class="sel"></select><button type="button" id="whoAdd">＋ 사용자 추가</button></div>
+    <p class="hint">가족이 같은 기기·같은 연결 키를 써도 기록은 사람마다 따로 저장돼요.</p>
+    <h2>기기 간 동기화</h2>
+    <div id="syncOff">
+      <p class="hint">휴대폰·맥 등 여러 기기에서 같은 기록을 쓰려면 기기마다 한 번 GitHub 연결 키를 붙여넣으세요.
+        <a href="https://github.com/settings/tokens/new?scopes=gist&description=%EC%84%B1%EA%B2%BD%ED%95%84%EC%82%AC%20%EB%8F%99%EA%B8%B0%ED%99%94" target="_blank" rel="noopener">연결 키 만들기 ↗</a></p>
+      <input id="syncToken" type="password" placeholder="ghp_로 시작하는 키" autocomplete="off" class="tok">
+      <div class="btns"><button type="button" id="syncConnect" class="primary">연결</button></div>
+    </div>
+    <div id="syncOn" hidden>
+      <p class="hint" id="syncState"></p>
+      <div class="btns"><button type="button" id="syncNow">지금 맞추기</button><button type="button" id="syncDisconnect">끄기</button></div>
+      <p class="hint" style="margin-top:6px">이 기기에서 성경필사를 연결해 두었다면 같은 키를 자동으로 써요.</p>
+    </div>
+    <h2>기록 백업</h2>
+    <p class="hint">진도는 이 기기 브라우저에만 저장돼요. 가끔 내보내 두세요.</p>
+    <div class="btns">
+      <button type="button" id="exportBtn">내보내기</button>
+      <button type="button" id="importBtn">불러오기</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+    <div class="btns end"><button value="close" class="primary">닫기</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
