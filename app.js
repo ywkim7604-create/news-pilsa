@@ -200,13 +200,19 @@ async function home(edId) {
       </div>
     </section>
     ${W() ? trend(14) : ""}
-    ${CATS.filter(([k]) => ed.cats[k]?.items.length).map(([k]) => `
-      <h2 class="sec">${catName(k)}<small>${ed.cats[k].items.length}${T("개", "건")}</small></h2>
-      <div class="arts">${ed.cats[k].items.map((a) => card(ed.id, k, a)).join("")}</div>`).join("")}
+    ${CATS.map(([k]) => [k, srcEd(idx, ed, k)]).filter(([, src]) => src).map(([k, src]) => `
+      <h2 class="sec">${catName(k)}<small>${src.cats[k].items.length}${T("개", "건")}</small></h2>
+      <div class="arts">${src.cats[k].items.map((a) => card(src.id, k, a)).join("")}</div>`).join("")}
     ${recent.length ? `<h2 class="sec">${T("최근 쓴 기사", "최근 작업 문서")}<small><a href="#/h">${T("전체 기록", "전체 보기")} ›</a></small></h2>
       <div class="arts">${recent.map(([id, m]) => card(m.e, m.cat, { id, title: m.title, press: m.press, time: m.time, n: m.n, cluster: 0 })).join("")}</div>` : ""}`;
   $("#edSel").onchange = (e) => (location.hash = `#/e/${e.target.value}`);
   bindCards();
+}
+// 오후 판에는 사설이 없으니 같은 날 아침 판의 사설을 보여 준다
+function srcEd(idx, ed, k) {
+  if (ed.cats[k]?.items.length) return ed;
+  if (k !== "editorial") return null;
+  return idx.editions.find((x) => x.id < ed.id && x.id.slice(0, 10) === ed.id.slice(0, 10) && x.cats[k]?.items.length) || null;
 }
 function bindCards() {
   view.querySelectorAll(".art").forEach((el) => (el.onclick = () => (location.hash = `#/a/${el.dataset.e}/${el.dataset.a}`)));

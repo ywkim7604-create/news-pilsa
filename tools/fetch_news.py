@@ -83,6 +83,20 @@ def editorials():   # 매경·한경 지면 페이지의 [사설]
     return out
 
 
+def chunks(p, limit=110):   # 긴 문단은 문장 단위로 나눠 한 화면에 보이게
+    if len(p) <= limit:
+        return [p]
+    out, cur = [], ""
+    for sent in re.split(r"(?<=[.?!])\s+", p):
+        if cur and len(cur) + 1 + len(sent) > limit:
+            out.append(cur); cur = sent
+        else:
+            cur = f"{cur} {sent}" if cur else sent
+    if cur:
+        out.append(cur)
+    return out
+
+
 def article(url):
     s = get(url)
     if not s:
@@ -117,7 +131,7 @@ def article(url):
     m = ART.match(url)
     return {"id": f"{m.group(1)}-{m.group(2)}", "url": url, "title": text(t.group(1)),
             "press": (press.group(1).strip() if press else ""), "time": when.group(1) if when else "",
-            "paras": paras}
+            "paras": [c for p in paras for c in chunks(p)]}
 
 
 def bigrams(t):
@@ -164,7 +178,8 @@ if __name__ == "__main__":
     cats = {"ai": {"name": "AI", "items": pick(ai_candidates(), n, used, r"AI|인공지능|챗GPT|LLM|오픈AI|엔비디아|반도체")}}
     for key, (name, sid) in SECTIONS.items():
         cats[key] = {"name": name, "items": pick(headline_candidates(sid), n, used)}
-    cats["editorial"] = {"name": "사설", "items": editorials()}
+    if now.hour < 12:   # 사설은 아침 판에만 (오후엔 앱이 아침 사설을 그대로 보여 줌)
+        cats["editorial"] = {"name": "사설", "items": editorials()}
     ed = {"id": now.strftime("%Y-%m-%d-%H"), "at": now.isoformat(timespec="minutes"), "cats": cats}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{ed['id']}.json").write_text(json.dumps(ed, ensure_ascii=False, indent=1))
