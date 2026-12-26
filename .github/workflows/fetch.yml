@@ -1,8 +1,8 @@
 name: fetch-news
 on:
   schedule:
-    - cron: "0 22 * * *"   # 한국 07:00
-    - cron: "0 7 * * *"    # 한국 16:00
+    - cron: "37 20 * * *"  # 한국 05:37 (GitHub 예약이 늦게 도는 걸 감안해 일찍)
+    - cron: "37 5 * * *"   # 한국 14:37
   workflow_dispatch:
 permissions:
   contents: write

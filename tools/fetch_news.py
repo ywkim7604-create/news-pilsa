@@ -178,7 +178,7 @@ if __name__ == "__main__":
     cats = {"ai": {"name": "AI", "items": pick(ai_candidates(), n, used, r"AI|인공지능|챗GPT|LLM|오픈AI|엔비디아|반도체")}}
     for key, (name, sid) in SECTIONS.items():
         cats[key] = {"name": name, "items": pick(headline_candidates(sid), n, used)}
-    if now.hour < 12:   # 사설은 아침 판에만 (오후엔 앱이 아침 사설을 그대로 보여 줌)
+    if now.hour < 14:   # 사설은 아침 판에만 (오후엔 앱이 아침 사설을 그대로 보여 줌)
         cats["editorial"] = {"name": "사설", "items": editorials()}
     ed = {"id": now.strftime("%Y-%m-%d-%H"), "at": now.isoformat(timespec="minutes"), "cats": cats}
     OUT.mkdir(parents=True, exist_ok=True)

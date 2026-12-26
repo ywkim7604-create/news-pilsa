@@ -196,7 +196,7 @@ async function home(edId) {
       </div>
       <div class="edbar">
         <select id="edSel">${idx.editions.map((x) => `<option value="${x.id}"${x.id === ed.id ? " selected" : ""}>${edLabel(x.id)}${x === idx.editions[0] ? T(" · 최신", " · 최신") : ""}</option>`).join("")}</select>
-        <small>${latest ? T("아침 7시·오후 4시에 새 기사가 와요", "매일 07:00·16:00 갱신") : T("지난 기사", "이전 자료")}</small>
+        <small>${latest ? T("매일 아침·오후에 새 기사가 와요", "매일 오전·오후 갱신") : T("지난 기사", "이전 자료")}</small>
       </div>
     </section>
     ${W() ? trend(14) : ""}
