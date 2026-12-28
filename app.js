@@ -342,7 +342,7 @@ function go(i, first) {
   const prev = view.querySelector(".v.cur");
   if (prev) { prev.classList.remove("cur"); $(".t", prev).textContent = R.verses[+prev.dataset.i].t; }
   R.cur = i;
-  R.ta.value = ""; R.composing = false; R.finishing = false;
+  R.ta.value = ""; R.composing = false; clearTimeout(R.advT);
   if (i === -1) { R.ta.remove(); R.tools.remove(); R.ta.blur(); progress(); $("#finish").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   const el = view.querySelector(`.v[data-i="${i}"]`);
   el.classList.add("cur");
@@ -361,7 +361,7 @@ function paint() {
   const cls = new Array(target.length).fill("");
   let ok = 0, bad = 0;
   typed.forEach((ch, k) => {
-    if (k >= keep.length) { bad++; return; }
+    if (k >= keep.length) return;   // 넘친 글자는 다음 문단으로 옮긴다
     const ti = keep[k];
     if (same(ch, target[ti])) { cls[ti] = "ok"; ok++; }
     else if (k === typed.length - 1 && (R.composing || partial(ch, target[ti], target[keep[k + 1]]))) cls[ti] = "now";
@@ -372,27 +372,38 @@ function paint() {
   if (typed.length < keep.length && !typed.length) cls[keep[0]] = "now";
   $(".t", view.querySelector(".v.cur")).innerHTML = target.map((ch, k) => `<c class="${cls[k]}${ch === " " ? " space" : ""}">${esc(ch)}</c>`).join("");
   $("#acc").textContent = typed.length ? `${Math.min(typed.length, keep.length)} / ${keep.length}자${bad ? ` · 틀린 글자 ${bad}` : ""}` : "";
-  R.state = { ok, bad, total: keep.length };
+  R.state = { ok, bad, total: keep.length, over: Math.max(0, typed.length - keep.length) };
   check(false);
+}
+// 친 글자 중 문단 길이(n자)를 넘어선 뒷부분 (원래 친 그대로)
+function overflow(raw, n) {
+  for (let i = 1; i <= raw.length; i++) if (prepTyped(raw.slice(0, i)).length >= n) return raw.slice(i).replace(/^\s+/, "");
+  return "";
 }
 function check(enter) {
   const st = R.state;
-  if (!st || !(st.ok === st.total && st.bad === 0)) return false;
-  if (R.composing) {             // PC 한글 입력기: 마지막 글자를 확정시킨 뒤 넘어간다
-    if (!matchMedia("(pointer: fine)").matches && !enter) return false;
-    if (!R.finishing) {
-      R.finishing = true; R.ta.blur();
-      setTimeout(() => { if (R.finishing) { R.composing = false; paint(); } }, 60);
-    }
+  if (!st) return false;
+  clearTimeout(R.advT);
+  if (!(st.ok === st.total && st.bad === 0)) return false;
+  if (R.composing) {
+    // PC 한글 입력기는 마지막 글자를 '조합 중'으로 붙잡고 있다. 바로 넘기면 이어 치던 다음 문단 첫 글자가 사라지므로
+    // 손을 뗄 때(0.4초)까지 기다렸다가 입력칸을 잠깐 놓아 글자를 확정시키고 넘어간다. 이어 친 글자는 다음 문단으로 옮긴다.
+    if (!matchMedia("(pointer: fine)").matches && !enter) return false;   // 휴대폰은 원래대로
+    R.advT = setTimeout(() => {
+      if (!R || !R.composing) return;
+      R.ta.blur();
+      setTimeout(() => { if (R && R.composing) { R.composing = false; paint(); } }, 60);   // compositionend 가 안 오는 브라우저 대비
+    }, enter ? 0 : 400);
     return true;
   }
-  R.finishing = false;
+  const carry = st.over ? overflow(R.ta.value, st.total) : "";
   const v = R.verses[R.cur];
   markDone(R.art.id, v.n);
   view.querySelector(`.v[data-i="${R.cur}"]`).classList.add("done");
   const n = nextTodo(R.cur + 1);
   if (n === -1) toast(T("기사 한 편 완료!", "문서 처리 완료"));
   go(n);
+  if (carry && R.cur !== -1) { R.ta.value = carry; autoGrow(R.ta); paint(); }
   return true;
 }
 
