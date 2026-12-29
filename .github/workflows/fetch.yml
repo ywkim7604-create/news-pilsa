@@ -1,8 +1,13 @@
 name: fetch-news
 on:
-  schedule:
-    - cron: "37 20 * * *"  # 한국 05:37 (GitHub 예약이 늦게 도는 걸 감안해 일찍)
-    - cron: "37 5 * * *"   # 한국 14:37
+  schedule:   # GitHub 예약은 몇 시간씩 밀리거나 빠지기도 해서 여러 번 시도하고, 이미 받은 판이 있으면 건너뜀
+    - cron: "7 20 * * *"   # 한국 05:07
+    - cron: "37 21 * * *"  # 06:37
+    - cron: "7 23 * * *"   # 08:07
+    - cron: "37 0 * * *"   # 09:37
+    - cron: "7 5 * * *"    # 14:07
+    - cron: "37 6 * * *"   # 15:37
+    - cron: "7 8 * * *"    # 17:07
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,17 +17,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: 이미 받은 판 확인
+        id: skip
+        if: github.event_name == 'schedule'
+        run: |
+          d=$(TZ=Asia/Seoul date +%F); h=$(TZ=Asia/Seoul date +%-H)
+          if [ "$h" -lt 14 ]; then hs="00 01 02 03 04 05 06 07 08 09 10 11 12 13"; else hs="14 15 16 17 18 19 20 21 22 23"; fi
+          for x in $hs; do [ -f "enc/e-$d-$x.bin" ] && echo "skip=1" >> "$GITHUB_OUTPUT" && echo "이미 받음: $d-$x" && exit 0; done
+          echo "skip=0" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
+        if: steps.skip.outputs.skip != '1'
         with: { node-version: 22 }
       - name: 기사 받기
+        if: steps.skip.outputs.skip != '1'
         env: { TZ: Asia/Seoul }
         run: python3 tools/fetch_news.py 3
       - name: 잠그기
+        if: steps.skip.outputs.skip != '1'
         env:
           PILSA_PASSWORD: ${{ secrets.PILSA_PASSWORD }}
           TZ: Asia/Seoul
         run: node tools/encrypt.mjs
       - name: 올리기
+        if: steps.skip.outputs.skip != '1'
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
