@@ -173,7 +173,7 @@ function card(e, cat, a) {
   const d = doneCount(a.id), pct = (d / a.n) * 100;
   return `<button class="art ${d >= a.n ? "done" : d ? "doing" : ""}" data-e="${e}" data-a="${a.id}" data-c="${cat}">
     <b>${esc(a.title)}</b>
-    <span>${esc(a.press)} · ${a.time ? ago(a.time) : ""}${a.cluster > 1 ? ` · ${T("보도", "관련")} ${a.cluster}${T("곳", "건")}` : ""} · ${a.n}${T("문단", "항목")}</span>
+    <span>${esc(a.press)} · ${cat === "editorial" ? `${+e.slice(5, 7)}/${+e.slice(8, 10)}${T("자 지면", " 게재")}` : a.time ? ago(a.time) : ""}${a.cluster > 1 ? ` · ${T("보도", "관련")} ${a.cluster}${T("곳", "건")}` : ""} · ${a.n}${T("문단", "항목")}</span>
     ${d ? `<div class="meter"><i style="width:${pct}%"></i></div>` : ""}</button>`;
 }
 async function home(edId) {
