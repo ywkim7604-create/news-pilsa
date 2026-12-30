@@ -22,7 +22,9 @@ jobs:
         if: github.event_name == 'schedule'
         run: |
           d=$(TZ=Asia/Seoul date +%F); h=$(TZ=Asia/Seoul date +%-H)
-          if [ "$h" -lt 14 ]; then hs="00 01 02 03 04 05 06 07 08 09 10 11 12 13"; else hs="14 15 16 17 18 19 20 21 22 23"; fi
+          # 자정~새벽 4시에 늦게 돈 예약은 건너뜀 (사설이 다 안 올라온 시간이라 아침 판으로 치면 안 됨)
+          if [ "$h" -lt 4 ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "새벽이라 건너뜀"; exit 0; fi
+          if [ "$h" -lt 14 ]; then hs="04 05 06 07 08 09 10 11 12 13"; else hs="14 15 16 17 18 19 20 21 22 23"; fi
           for x in $hs; do [ -f "enc/e-$d-$x.bin" ] && echo "skip=1" >> "$GITHUB_OUTPUT" && echo "이미 받음: $d-$x" && exit 0; done
           echo "skip=0" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
