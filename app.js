@@ -234,13 +234,21 @@ const EASY = [[/…/g, "..."], [/[‘’‚′ʼ`´]/g, "'"], [/[“”„″〃
   [/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)]];
 const easy = (s) => EASY.reduce((t, [re, to]) => t.replace(re, to), s);
 // 화면에도 기호를 빼고 보여 준다 (숫자 속 소수점·자릿점만 정리해 남김)
-const plain = (t) => easy(t).replace(/(\d),(?=\d{3})/g, "$1").replace(/%/g, "퍼센트")
+// 한자: 괄호 속 풀이 한자(通美封南)는 지우고, 자주 쓰는 한 글자 약칭(與·美·北…)은 한글로 바꾼다. 남는 한자는 치지 않아도 됨
+const HANJA = /[\u3400-\u9fff\uf900-\ufaff]/;
+const HJ = { 與: "여", 野: "야", 北: "북", 南: "남", 美: "미", 中: "중", 日: "일", 韓: "한", 英: "영", 獨: "독", 佛: "불", 露: "러", 印: "인",
+  靑: "청", 青: "청", 檢: "검", 警: "경", 軍: "군", 尹: "윤", 李: "이", 文: "문", 朴: "박", 金: "김", 崔: "최", 鄭: "정", 前: "전", 現: "현", 故: "고",
+  對: "대", 新: "신", 舊: "구", 黨: "당", 親: "친", 反: "반", 非: "비", 大: "대", 小: "소", 高: "고", 低: "저", 上: "상", 下: "하", 外: "외", 內: "내",
+  株: "주", 銀: "은", 證: "증", 稅: "세", 法: "법", 院: "원", 官: "관", 民: "민", 國: "국", 社: "사", 長: "장", 全: "전", 半: "반", 第: "제" };
+const dehanja = (t) => t.replace(/\(\s*[\u3400-\u9fff\uf900-\ufaff][\u3400-\u9fff\uf900-\ufaff·,\s]*\)/g, "")
+  .replace(/[\u3400-\u9fff\uf900-\ufaff]/g, (c) => HJ[c] || c);
+const plain = (t) => easy(dehanja(t)).replace(/(\d),(?=\d{3})/g, "$1").replace(/%/g, "퍼센트")
   .replace(/([^\s"'])["']+(?=[가-힣])/g, "$1").replace(/[)\]」』》〉>]+/g, "")
   .replace(/(\d)\.(?=\d)/g, "$1\u0000").replace(/[^\p{L}\p{N}\s\u0000]+/gu, " ").replace(/\u0000/g, ".")
   .replace(/\s+/g, " ").trim();
 const AUTO = /[△▲▽▼▷▶◁◀◇◆□■○●◎※☞★☆→←↑↓ⓒ©]/;   // 치기 어려운 기호는 저절로 넘어간다
 const same = (a, b) => a === b || (b === "·" && /[.,·]/.test(a));
-const skippable = (ch) => /[^\p{L}\p{N}\s]/u.test(ch) || (S.opt.spaces && /\s/.test(ch));   // 특수문자는 모두 치지 않아도 됨
+const skippable = (ch) => HANJA.test(ch) || /[^\p{L}\p{N}\s]/u.test(ch) || (S.opt.spaces && /\s/.test(ch));   // 특수문자는 모두 치지 않아도 됨
 const prepTyped = (s) => [...easy(s).replace(/\s+/g, " ").replace(/^ /, "")].filter((ch) => !skippable(ch));
 const H0 = 0xac00;
 const parts = (ch) => { const c = ch.charCodeAt(0) - H0; return c < 0 || c > 11171 ? null : [Math.floor(c / 588), Math.floor((c % 588) / 28), c % 28]; };
