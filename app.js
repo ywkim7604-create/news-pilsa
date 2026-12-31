@@ -300,15 +300,7 @@ async function read(edId, artId) {
     <div id="finish"></div>
     <div class="chnav"><span></span>${nextLink() ? `<a class="navbtn" href="${nextLink().href}">${T("다음 기사", "다음 문서")} ›</a>` : ""}</div>`;
 
-  const ta = document.createElement("textarea");
-  ta.className = "type"; ta.rows = 2;
-  ta.setAttribute("autocomplete", "off"); ta.setAttribute("autocorrect", "off");
-  ta.setAttribute("autocapitalize", "off"); ta.spellcheck = false;
-  ta.placeholder = T("위 문단을 따라 써 보세요", "원문 내용을 입력하세요");
-  ta.addEventListener("compositionstart", () => (R.composing = true));
-  ta.addEventListener("compositionend", () => { R.composing = false; paint(); });
-  ta.addEventListener("input", () => { autoGrow(ta); paint(); });
-  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (!check(true)) shake(ta); } });
+  const ta = newTA();
   const tools = document.createElement("div");
   tools.className = "vtools";
   tools.innerHTML = `<span id="acc"></span><button type="button" id="skip">${T("이 문단 건너뛰기", "보류")}</button>`;
@@ -322,6 +314,19 @@ function nextLink() {           // 같은 판의 다음 기사 (분야 순서대
   const i = list.indexOf(R.art.id), rest = [...list.slice(i + 1), ...list.slice(0, i)];
   const nx = rest.find((id) => { const a = Object.values(R.ed.cats).flatMap((c) => c.items).find((x) => x.id === id); return doneCount(id) < a.paras.length; });
   return nx ? { href: `#/a/${R.edId}/${nx}` } : null;
+}
+// 절마다 새 입력칸을 쓴다: 같은 칸을 비워 다시 쓰면 맥 받아쓰기가 앞 절 문장을 도로 넣는다
+function newTA() {
+  const ta = document.createElement("textarea");
+  ta.className = "type"; ta.rows = 2;
+  ta.setAttribute("autocomplete", "off"); ta.setAttribute("autocorrect", "off");
+  ta.setAttribute("autocapitalize", "off"); ta.spellcheck = false;
+  ta.placeholder = T("위 문단을 따라 써 보세요", "원문 내용을 입력하세요");
+  ta.addEventListener("compositionstart", () => (R.composing = true));
+  ta.addEventListener("compositionend", () => { R.composing = false; paint(); });
+  ta.addEventListener("input", () => { autoGrow(ta); paint(); });
+  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (!check(true)) shake(ta); } });
+  return ta;
 }
 function nextTodo(from) {
   const done = doneSet(R.art.id);
@@ -350,7 +355,8 @@ function go(i, first) {
   const prev = view.querySelector(".v.cur");
   if (prev) { prev.classList.remove("cur"); $(".t", prev).textContent = R.verses[+prev.dataset.i].t; }
   R.cur = i;
-  R.ta.value = ""; R.composing = false; clearTimeout(R.advT); R.skip = null;
+  if (!first || R.ta.value) { const old = R.ta; R.ta = newTA(); old.remove(); }
+  R.composing = false; clearTimeout(R.advT); R.skip = null;
   if (i === -1) { R.ta.remove(); R.tools.remove(); R.ta.blur(); progress(); $("#finish").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   const el = view.querySelector(`.v[data-i="${i}"]`);
   el.classList.add("cur");
