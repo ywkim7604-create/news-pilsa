@@ -272,3 +272,12 @@ body.work .art { border-radius: 6px; padding: 10px 12px; }
 body.work .art b { font: 600 14px/1.45 var(--sans); }
 body.work .ahead h2 { font: 700 18px/1.4 var(--sans); }
 body.work .hero { border-top-width: 1px; }
+
+/* 받아쓰기 겹침 표시 */
+.tawrap { position: relative; margin-top: 10px; }
+.tawrap .type { margin-top: 0; }
+.mirror { position: absolute; inset: 0; pointer-events: none; white-space: pre-wrap; overflow-wrap: break-word; overflow: hidden;
+  border-color: transparent !important; background: transparent !important; display: none; }
+.mirror s { color: var(--ghost); text-decoration-color: var(--ghost); }
+.tawrap.masked .mirror { display: block; }
+.tawrap.masked textarea { color: transparent; caret-color: var(--ink); }

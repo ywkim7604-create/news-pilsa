@@ -316,6 +316,16 @@ function nextLink() {           // 같은 판의 다음 기사 (분야 순서대
   return nx ? { href: `#/a/${R.edId}/${nx}` } : null;
 }
 // 절마다 새 입력칸을 쓴다: 같은 칸을 비워 다시 쓰면 맥 받아쓰기가 앞 절 문장을 도로 넣는다
+// 받아쓰기가 도로 넣은 앞 절 문장은 입력칸 안에서 흐린 취소선으로 보여 준다 (글자는 투명 입력칸 위에 겹쳐 그림)
+function cutAt(raw, n) {          // 친 글자 n자가 끝나는 원문 위치
+  for (let k = 1; k <= raw.length; k++) if (prepTyped(raw.slice(0, k)).length >= n) return k;
+  return raw.length;
+}
+function mask(skipN) {
+  const ta = R.ta, raw = ta.value, i = skipN ? cutAt(raw, skipN) : 0;
+  ta._wrap.classList.toggle("masked", !!skipN);
+  ta._mir.innerHTML = skipN ? `<s>${esc(raw.slice(0, i))}</s>${esc(raw.slice(i))}\u200b` : "";
+}
 function newTA() {
   const ta = document.createElement("textarea");
   ta.className = "type"; ta.rows = 2;
@@ -326,6 +336,9 @@ function newTA() {
   ta.addEventListener("compositionend", () => { R.composing = false; paint(); });
   ta.addEventListener("input", () => { autoGrow(ta); paint(); });
   ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (!check(true)) shake(ta); } });
+  const wrap = document.createElement("div"), mir = document.createElement("div");
+  wrap.className = "tawrap"; mir.className = "type mirror"; mir.setAttribute("aria-hidden", "true");
+  wrap.append(ta, mir); ta._wrap = wrap; ta._mir = mir;
   return ta;
 }
 function nextTodo(from) {
@@ -355,12 +368,12 @@ function go(i, first) {
   const prev = view.querySelector(".v.cur");
   if (prev) { prev.classList.remove("cur"); $(".t", prev).textContent = R.verses[+prev.dataset.i].t; }
   R.cur = i;
-  if (!first || R.ta.value) { const old = R.ta; R.ta = newTA(); old.remove(); }
+  if (!first || R.ta.value) { const old = R.ta; R.ta = newTA(); old._wrap.remove(); }
   R.composing = false; clearTimeout(R.advT); R.skip = null;
-  if (i === -1) { R.ta.remove(); R.tools.remove(); R.ta.blur(); progress(); $("#finish").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (i === -1) { R.ta._wrap.remove(); R.tools.remove(); R.ta.blur(); progress(); $("#finish").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   const el = view.querySelector(`.v[data-i="${i}"]`);
   el.classList.add("cur");
-  el.append(R.ta, R.tools);
+  el.append(R.ta._wrap, R.tools);
   autoGrow(R.ta); paint(); progress();
   R.ta.focus({ preventScroll: true });
   setTimeout(() => { if (R && R.cur === i && document.activeElement !== R.ta && $("#cover").hidden) R.ta.focus({ preventScroll: true }); }, 0);
@@ -374,6 +387,12 @@ function paint() {
   let typed = prepTyped(R.ta.value), skipN = 0;
   // 맥 받아쓰기(음성)는 말을 시작한 뒤의 내용 전체를 다시 넣어 앞 절이 딸려 온다 → 이미 끝낸 앞부분은 무시
   if (R.skip && typed.length >= R.skip.length && R.skip.every((ch, k) => typed[k] === ch)) { skipN = R.skip.length; typed = typed.slice(skipN); }
+  if (skipN && !R.composing) {   // 확정된 글자면 입력칸에서 아예 지운다 (조합 중일 땐 건드리면 꼬이므로 흐리게만 표시)
+    const rest = R.ta.value.slice(cutAt(R.ta.value, skipN)).replace(/^\s+/, "");
+    R.ta.value = rest; R.ta.setSelectionRange(rest.length, rest.length); autoGrow(R.ta);
+    typed = prepTyped(rest); skipN = 0;
+  }
+  mask(skipN);
   const cls = new Array(target.length).fill("");
   let ok = 0, bad = 0;
   typed.forEach((ch, k) => {
